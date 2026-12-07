@@ -110,6 +110,37 @@ which is rendered as −10 %.
 
 If there is space between the number and the percent sign in the original source, use `<mo rspace="0.25em">&#x2062;</mo>` to mark up the space. Always mark up the percent sign in a `<mo>` element.
 
+### Word-based sets
+
+Mathematical sets must be marked up using MathML also when the set members are words. For example:
+
+```html
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mi>C</mi>
+    <mo>=</mo>
+    <mo>{</mo>
+    <mtext>Helsinki</mtext>
+    <mo>,</mo>
+    <mtext>Copenhagen</mtext>
+    <mo>,</mo>
+    <mtext>Oslo</mtext>
+    <mo>,</mo>
+    <mtext>Reykjavik</mtext>
+    <mo>,</mo>
+    <mtext>Stockholm</mtext>
+    <mo>}</mo>
+</math>
+```
+which is rendered as $C=\{\textrm{Helsinki},\textrm{Copenhagen},\textrm{Oslo},\textrm{Reykjavik},\textrm{Stockholm}\}$.
+
+### Ratios
+
+Ratios should be marked up in MathML, using the Unicode ratio symbol ∶ (\&#8758;). Example:
+
+```html
+<p>The map uses the scale <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn><mo>∶</mo><mn>25 000</mn></math>.</p>
+```
+
 ### Some Things That Should Be In Plain Text
 
 Things that are not mathematics should not be marked up with MathML. Below is a list with some examples. If it is unclear whether something is mathematics or not, please ask the Ordering Agency.
@@ -339,13 +370,21 @@ Examples of decimal and thousand separator markup includes
 
 #### `<mo>` for operators, fences, separators or accents
 
-The `<mo>` element is used to denote operators. The definition of an operator is loose and it can mean the actual mathematical operators plus (+), minus (&minus;), times (⋅) and divided by (/).
+The `<mo>` element is used to denote operators. The definition of an operator is loose and it can mean actual mathematical operators such as these basic ones:
+- \+ PLUS (\&#43;)
+- − MINUS (\&#8722;)
+- × MULTIPLICATION (\&#215;)
+- ⋅ MULTIPLICATION (\&#8901;)
+- ÷ DIVISION (\&#247;)
+- / DIVISION (\&#47;)
 
-In MathML it also means different parentheses. For example the parenthesis `<mo>(</mo>` and curly bracket `<mo>{</mo>`. Please note that the element `<mfenced>` is deprecated and may not be used!
+Please make sure to use the correct unicode characters and to follow the source in terms of which multiplication or division sign to use.
+
+In MathML `<mo>` is also used to mark up different parentheses. For example the parenthesis `<mo>(</mo>` and curly bracket `<mo>{</mo>`. Please note that the element `<mfenced>` is deprecated and may not be used!
 
 The same character can be used in a different meaning based on the context. For example, the comma can be part of a number but in a sequence the comma is an operator.
 
-The sequence {1, 2, 3, …} written in MathML:
+The sequence $\{1, 2, 3, …\}$ is marked up as follows:
 
 ```html
 <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -525,6 +564,35 @@ This would display as follows: $$\left( \frac{1 + \frac{2}{3}}{4} \right) $$
 
 The `<mrow>` has to be used to group the whole numerator expression, so that it is properly part of the `<mfrac>`.
 
+For sets, `<mrow>` should be used to distinguish between domain, separator and condition. This will help the vertical bar to be spoken with correct context ("such that"). For example:
+
+```html
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mo>{</mo>
+    <mrow>
+        <mi>x</mi>
+        <mo>∈</mo>
+        <msub>
+            <mi>R</mi>
+            <mo>+</mo>
+        </msub>
+    </mrow>
+    <mo>∣</mo>
+    <mrow>
+        <mn>3</mn>
+        <mi>x</mi>
+        <mo>+</mo>
+        <mn>6</mn>
+        <mo>=</mo>
+        <mn>2</mn>
+        <mi>x</mi>
+        <mo>+</mo>
+        <mn>1</mn>
+    </mrow>
+    <mo>}</mo>
+</math>
+```
+
 Unnecessary grouping should be avoided. Do not use `<mrow>` when it is not needed to group something together. In the example above, the `<mrow>` is needed to group the numerator together, but even though possible, it is not needed to group the entire fraction together. No further `<mrow>` elements are needed in that expression.
 
 <!-- The `<mrow>` element is also used by the browser or reading software to render mathematics correctly. For example in the matrix markup, it is the reason the parentheses stretch to the sides of the matrix.
@@ -553,6 +621,21 @@ Example markup for a fraction:
 ```
 
 The fraction rendered: $\frac{5}{2}$.
+
+Note that precomposed fraction characters such as ½, ⅓, and ¼ should **not** be used in a MathML context. To mark up mixed numbers, use `<mfrac>` and the invisible plus operator (`&#x2064;`). For example:
+
+```html
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+    <mn>1</mn>
+    <mo>&#x2064;</mo>
+    <mfrac>
+        <mn>1</mn>
+        <mn>4</mn>
+    </mfrac>
+</math>
+```
+
+The mixed number rendered: $1\frac{1}{4}$.
 
 Example markup for a binomial:
 
@@ -788,7 +871,7 @@ Markup for this expression is as follows
                     <mo>+</mo>
                     <mn>10</mn>
                 </mrow>
-            <mo>&#x23DF;</mo>
+                <mo>&#x23DF;</mo>
             </munder>
         </mrow>
         <mtext>Sum of the first ten positive integers</mtext>
@@ -1244,70 +1327,13 @@ This will render as
 
 #### Labelling and referencing equations
 
-It is common to label equations and then reference these equations later on in mathematical text. In MathML the `<mtable>` element is used to mark up labeled equations.
-
-For labeled equations that are part of a paragraph, place the `<math>` element inside a `<span>` element, and place the id for the equation on the `<span>` element.
+It is common to label equations and then reference these equations later on in mathematical text. In MathML the <mtable> element is used to mark up labelled equations. Place the id for the equation on the <math> element.
 
 ```html
-<p>The equation that follows is part of this paragraph 
-    <span id="equation-1.1">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <mtable>
-                <mtr>
-                    <mtd><mtext>(1.1)</mtext></mtd>
-                    <mtd>
-                        <mi>x</mi>
-                        <mo>+</mo>
-                        <mi>y</mi>
-                    </mtd>
-                    <mtd><mo>=</mo></mtd>
-                    <mtd><mn>2</mn></mtd>
-                </mtr>
-            </mtable>
-        </math>
-    </span>
-</p>
-```
-
-To reference the equation, use the anchor tag and the href attribute. For example:
-
-```html
-<p>From equation <a href="#equation-1.1">(1.1)</a> we can see that...</p>
-```
-
-Place the id for the equation on the `<p>` element if the `<math>` element is the only element inside the `<p>` element.
-
-```html
-<p>Text preceding a stand-alone block of math content containing a labeled equation.</p>
-<p id="equation-1.2">
-    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-        <mtable>
-            <mtr>
-                <mtd><mtext>(1.2)</mtext></mtd>
-                <mtd>
-                    <mi>x</mi>
-                    <mo>+</mo>
-                    <mi>y</mi>
-                </mtd>
-                <mtd><mo>=</mo></mtd>
-                <mtd><mn>2</mn></mtd>
-            </mtr>
-        </mtable>
-    </math> 
-</p>
-```
-
-<!--It is common to label equations and then reference these equations later on in mathematical text. In MathML the `<mtable>` element is used to mark up labeled equations. **Note:** The `intent` attribute used in this markup is not yet supported by the Nordic epub validator.
-
-Example of a labeled equation
-
-![(1.4) x+y=2](images/one-labeled-equation.png)
-
-```html
-<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" id="equation-0" tabindex="0">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" id="equation-1.1">
     <mtable>
         <mtr>
-            <mtd class="label" intent=":equation-label"><mtext>(1.4)</mtext></mtd>
+            <mtd><mtext>(1.1)</mtext></mtd>
             <mtd>
                 <mi>x</mi>
                 <mo>+</mo>
@@ -1319,56 +1345,13 @@ Example of a labeled equation
     </mtable>
 </math>
 ```
-
-**Very important!** Even if the label for the equation would come after the mathematical expression, it is required that the label is the first child of the `<mtr>` element in the labeled equation row.
-
-The above markup applies to this labeled equation as well
-
-![x+y=2 (1.4)](images/labeled-equation-2.png)
-
-- The `<math>` element should have the `id` and `tabindex="0"` attributes.
-  - The `id` for the equations should be of the form `equation-[x]` where `x` is a number that increases incrementally.
-- The label of the equation is in the `<mtext>` element.
-- Use the attribute `intent=":equation-label"` on the `<mtd>` that is first child of an `<mtr>` with the labeled equation.
-
-If there are multiple equations with a label in the same block element, they can be marked up in the `<mtable>`, but they should be marked up in different `<mtr>` rows of the table.
-
-Example of multiple labeled expressions in the same block.
+To reference the equation, use the anchor tag `<a>` and the `href` attribute. For example:
 
 ```html
-<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" id="equation-1" tabindex="0">
-    <mtable>
-    <mtr>
-        <mtd intent=":equation-label"><mtext>(1.4)</mtext></mtd>
-        <mtd>
-            <mi>x</mi>
-            <mo>+</mo>
-            <mi>y</mi>
-        </mtd>
-        <mtd><mo>=</mo></mtd>
-        <mtd><mn>2</mn></mtd>
-    </mtr>
-    <mtr>
-        <mtd intent=":equation-label" id="eq-2"><mtext>(2.7)</mtext></mtd>
-        <mtd>
-            <mi>x</mi>
-            <mo>&#x2212;</mo>
-            <mi>y</mi>
-        </mtd>
-        <mtd><mo>=</mo></mtd>
-        <mtd><mn>0</mn></mtd>
-    </mtr>
-    </mtable>
-</math>
+<p>From equation <a href="#equation-1.1">(1.1)</a> we can see that...</p>
 ```
 
-**Note**: The element `<mlabeledtr>` is not allowed to use for labelling. It is not used anymore.
-
-When the equation is referenced later, use the `id` of the `<math>` element to link back to the equation. Also use the `role="doc-backlink"` attribute. Example markup of referencing the equation:
-
-```html
-<p>Then it is derived from the equations <a role="doc-backlink" href="#equation-1">(1.4) and (2.7)</a>.</p>
-```-->
+**Note**: All id:s must be unique and match their corresponding references.
 
 ## Footnotes in mathematical expressions
 
@@ -1471,22 +1454,22 @@ The rendering of the large operator changes when it is displayed as a block elem
 
 #### Inline-block
 
-When the operator should be rendered inline, but as block element, it can be done by using the attribute `displaystyle="true"` on the encompassing element (such as `<munder>`). Example:
+When the operator should be rendered inline, but as block element, it can be done by using the attribute `displaystyle="true"`. This needs to be placed on an encompassing `<mstyle>` element. Example:
 
 ![Text: The summation is inline with the text with large ∑ sub A as you can see.](images/summation-inline-block.png)
 
 ```html
 <p>The summation is inline with the text 
     <math xmlns="http://www.w3.org/1998/Math/MathML">
-        <munder displaystyle="true">
-            <mo>∑</mo>
-            <mi>A</mi>
-        </munder>
+        <mstyle displaystyle="true">
+            <munder>
+                <mo>∑</mo>
+                <mi>A</mi>
+            </munder>
+        </mstyle>
     </math> as you can see.
 </p>
 ```
-
-**Note**: The attribute `displaystyle` used in this markup is not yet supported by the Nordic epub validator.
 
 ### Invisible Operators
 
@@ -1498,6 +1481,21 @@ Using invisible operators makes the markup unambigious:
 - invisible function application: `&#x2061;`
 - invisible plus: `&#x2064;`
 - invisible comma: `&#x2063;`
+
+The invisible function application operator must be placed directly between a function name and its argument. For example:
+
+```html
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+    <msup>
+        <mi>cos</mi>
+        <mn>2</mn>
+    </msup>
+    <mo>&#x2061;</mo>
+    <mo>(</mo>
+    <mi>v</mi>
+    <mo>)</mo>
+</math>
+```
 
 Note that automatic MathML markup might not take context into account, so manual checking of invisible operators may be necessary.
 
@@ -1724,6 +1722,7 @@ A few examples of visually similar characters:
 - Alternative Greek letter epsilons: ε and ϵ, latin e, and "element of" ∈.
 - ′ (prime) and ' (apostrophe).
 - − (minus) and - (hyphen).
+- ∖ (set minus) and \ (reverse solidus).
 
 Please refer to a [Unicode character table](https://symbl.cc/en/unicode-table/). If in doubt about which characters to use, please contact the Ordering Agency.
 
@@ -1952,18 +1951,18 @@ Below are the markup and rendering of a nested fraction inside an `<mtable>`.
 
 #### Embellishments
 
-Lines, arrows, and other embellishments on variables are often used to denote vectors or other structures which carry meaning. Therefore `<mover>`, `<munder>` or the like should be used to mark up these. For example, the vector $\overline{x}$ should be marked up as follows:
+Lines, arrows, and other embellishments on variables are often used to denote vectors or other structures which carry meaning. Therefore `<mover>`, `<munder>` or the like should be used to mark up these. For example, the vector $\bar{x}$ should be marked up as follows:
 
-```html
+```
 <math xmlns="http://www.w3.org/1998/Math/MathML">
-    <mover>
+    <mover accent="true">
         <mi>x</mi>
-        <mo accent='false'>¯</mo>
+        <mo>¯</mo>
     </mover>
 </math>
 ```
 
-Note that the attribute `accent` should be set to false in order to specify that the embellishment is not an accent. Avoid using the `style` attribute for these purposes as it will only render visually and not be noticed by a screen reader.
+Note that the attribute `accent` should be set to true in order to specify that the embellishment is an accent. Avoid using the `style` attribute for these purposes as it will only render visually and not be noticed by a screen reader.
 
 #### Typographical emphasis
 
